@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Indagine di Natale 🎄❤️</title>
+  <meta name="description" content="Un'indagine di Natale tutta per te." />
+  <meta name="theme-color" content="#1a1033" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
+
+  <!-- Font gratuiti da Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN (gratuito, nessun build step) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'serif'],
+            body: ['Nunito', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            night: '#1a1033',
+            plum: '#3b1340',
+            gold: '#f6c177',
+            rose: '#f9a8c0',
+            cream: '#fff6ea',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================
+       STILI PERSONALIZZATI (animazioni e dettagli non coperti
+       dalle utility di Tailwind)
+       ========================================================= */
+    html, body { height: 100%; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(249,168,192,.25), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, rgba(246,193,119,.18), transparent 60%),
+        linear-gradient(160deg, #1a1033 0%, #2a1240 55%, #3b1340 100%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* ---- Tocco reattivo su smartphone ----
+       - touch-action: manipulation elimina il ritardo di ~300ms sul tap
+       - niente selezione del testo / menu contestuale con pressione lunga */
+    button, a {
+      touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* ---- Neve che cade ---- */
+    .snowflake {
+      position: fixed; top: -2rem; color: #fff; pointer-events: none; z-index: 0;
+      opacity: .7; user-select: none;
+      animation: snow-fall linear infinite;
+    }
+    @keyframes snow-fall {
+      to { transform: translate3d(var(--drift, 30px), 110vh, 0) rotate(360deg); }
+    }
+
+    /* ---- Entrata delle schermate ---- */
+    .screen-in { animation: screen-in .6s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes screen-in {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ---- Card in vetro smerigliato ---- */
+    .glass {
+      background: rgba(255, 246, 234, .07);
+      border: 1px solid rgba(255, 246, 234, .14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px -20px rgba(0,0,0,.55);
+    }
+
+    /* ---- Cuore che batte nella welcome ---- */
+    .heartbeat { animation: heartbeat 1.4s ease-in-out infinite; display: inline-block; }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.18); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.12); }
+    }
+
+    /* ---- Lucine natalizie ---- */
+    .lights { display: flex; justify-content: center; gap: .9rem; }
+    .lights span {
+      width: .6rem; height: .9rem; border-radius: 50% 50% 45% 45%;
+      animation: twinkle 1.6s ease-in-out infinite;
+    }
+    .lights span:nth-child(4n+1) { background: #f6c177; animation-delay: 0s; }
+    .lights span:nth-child(4n+2) { background: #f9a8c0; animation-delay: .4s; }
+    .lights span:nth-child(4n+3) { background: #9ae6b4; animation-delay: .8s; }
+    .lights span:nth-child(4n+4) { background: #a5b4fc; animation-delay: 1.2s; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; box-shadow: 0 0 12px currentColor; filter: brightness(1.2); }
+      50% { opacity: .35; filter: brightness(.7); }
+    }
+
+    /* ---- Pulsante principale ---- */
+    .btn-main {
+      background: linear-gradient(135deg, #f6c177, #f9a8c0);
+      color: #2a1240;
+      box-shadow: 0 10px 30px -8px rgba(249,168,192,.6);
+      transition: transform .15s ease, box-shadow .2s ease;
+    }
+    .btn-main:active { transform: scale(.96); }
+    .btn-main:hover { box-shadow: 0 14px 36px -8px rgba(249,168,192,.8); }
+
+    /* ---- Opzioni di risposta ---- */
+    .option-btn {
+      transition: transform .15s ease, background-color .2s ease, border-color .2s ease, opacity .3s ease;
+      touch-action: manipulation;
+    }
+    .option-btn:active { transform: scale(.98); }
+    .option-btn.correct {
+      background: rgba(154, 230, 180, .22) !important;
+      border-color: #9ae6b4 !important;
+      animation: pop .45s ease;
+    }
+    .option-btn.wrong {
+      background: rgba(248, 113, 113, .18) !important;
+      border-color: #f87171 !important;
+      opacity: .55;
+      animation: shake .45s ease;
+    }
+    @keyframes pop { 50% { transform: scale(1.05); } }
+    @keyframes shake {
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    /* ---- IL BOTTONE DISPETTOSO 😈 ----
+       Quando "scappa" viene spostato in un layer fisso a tutto schermo
+       e si muove con una transizione elastica. */
+    #dodge-layer { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+    #dodge-layer > .option-btn {
+      position: fixed; pointer-events: auto; margin: 0;
+      /* scatto rapido: il dito non deve riuscire a "inseguirlo" */
+      transition: left .22s cubic-bezier(.34,1.56,.64,1),
+                  top .22s cubic-bezier(.34,1.56,.64,1),
+                  transform .22s cubic-bezier(.34,1.56,.64,1),
+                  opacity .4s ease;
+      background: rgba(59, 19, 64, .92);
+    }
+    #dodge-layer > .option-btn.giving-up { opacity: 0; transform: scale(.2) rotate(40deg) !important; }
+
+    /* ---- Cuoricini che esplodono ---- */
+    .burst-heart {
+      position: fixed; pointer-events: none; z-index: 60; user-select: none;
+      animation: burst 1.1s ease-out forwards;
+    }
+    @keyframes burst {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(.4); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(var(--rot)); }
+    }
+
+    /* ---- Pioggia di cuori finale ---- */
+    .rain-heart {
+      position: fixed; top: -3rem; pointer-events: none; z-index: 5;
+      animation: rain linear forwards;
+    }
+    @keyframes rain {
+      to { transform: translateY(115vh) rotate(var(--rot, 20deg)); opacity: .2; }
+    }
+
+    /* ---- Feedback ---- */
+    .feedback-in { animation: feedback-in .35s ease both; }
+    @keyframes feedback-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* ---- Lettere della parola segreta ---- */
+    .secret-slot {
+      transition: background-color .4s ease, color .4s ease, transform .4s ease;
+    }
+    .secret-slot.revealed {
+      background: linear-gradient(135deg, #f6c177, #f9a8c0); color: #2a1240;
+      animation: pop .5s ease;
+    }
+
+    /* ---- Pacco regalo ---- */
+    .gift { animation: wiggle 2.2s ease-in-out infinite; transform-origin: 50% 90%; }
+    @keyframes wiggle {
+      0%, 70%, 100% { transform: rotate(0); }
+      75% { transform: rotate(-8deg); } 80% { transform: rotate(8deg); }
+      85% { transform: rotate(-5deg); } 90% { transform: rotate(4deg); }
+    }
+    .gift-open { animation: gift-open .6s ease forwards; }
+    @keyframes gift-open { to { transform: scale(1.6) rotate(10deg); opacity: 0; } }
+
+    /* ---- Cursore macchina da scrivere ---- */
+    .caret::after { content: '▍'; margin-left: 2px; color: #f6c177; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ---- Smartphone piccoli (es. iPhone SE, Android compatti) ---- */
+    @media (max-width: 360px) {
+      h1 { font-size: 2rem !important; }
+      #q-text { font-size: 1.3rem !important; }
+      #q-card { padding: 1.25rem !important; }
+      .secret-slot { width: 1.75rem !important; height: 2rem !important; }
+    }
+    /* Schermi bassi o telefono in orizzontale: meno spazi verticali */
+    @media (max-height: 680px) {
+      .lights { margin-bottom: 1rem !important; }
+      #start-btn { margin-top: 1.5rem !important; }
+      #q-emoji { font-size: 2.25rem !important; margin-bottom: .25rem !important; }
+      #gift-btn { font-size: 3.5rem !important; }
+    }
+    /* Testi troppo lunghi nei bottoni: vanno a capo invece di uscire */
+    .option-btn span:last-child { overflow-wrap: anywhere; }
+
+    /* Accessibilità: niente animazioni per chi le ha disattivate */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .snowflake { display: none; }
+    }
+  </style>
+</head>
+
+<body class="font-body text-cream min-h-full antialiased">
+  <!-- Neve e layer del bottone dispettoso -->
+  <div id="snow" aria-hidden="true"></div>
+  <div id="dodge-layer" aria-hidden="true"></div>
+
+  <main class="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
+
+    <!-- =====================================================
+         1) SCHERMATA INIZIALE
+         ===================================================== -->
+    <section id="welcome" class="screen-in flex flex-1 flex-col items-center justify-center text-center">
+      <div class="lights mb-8" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <p id="welcome-kicker" class="mb-3 text-xs font-bold uppercase tracking-[.25em] text-gold/90"></p>
+      <h1 class="font-display text-4xl leading-tight sm:text-5xl">
+        <span id="welcome-title"></span>
+        <span class="heartbeat" aria-hidden="true">❤️</span>
+      </h1>
+      <p id="welcome-subtitle" class="mt-4 max-w-xs text-base text-cream/75"></p>
+
+      <!-- Due orologi: Italia e India -->
+      <div class="glass mt-8 grid w-full grid-cols-2 divide-x divide-cream/10 rounded-2xl py-4">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-cream/60" id="clock-me-label"></p>
+          <p class="font-display text-2xl" id="clock-me">--:--</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-widest text-cream/60" id="clock-her-label"></p>
+          <p class="font-display text-2xl" id="clock-her">--:--</p>
+        </div>
+      </div>
+      <p id="countdown" class="mt-3 text-sm text-rose"></p>
+
+      <button id="start-btn" class="btn-main mt-10 w-full rounded-full px-8 py-4 text-lg font-extrabold">
+        🔍 Inizia l'indagine
+      </button>
+      <p class="mt-4 text-xs text-cream/50">Consiglio: alza il volume e mettiti comoda 🛋️</p>
+    </section>
+
+    <!-- =====================================================
+         2) QUIZ / INDAGINE
+         ===================================================== -->
+    <section id="quiz" class="hidden flex flex-1 flex-col">
+      <!-- Testata: numero domanda + progresso -->
+      <header class="mb-5">
+        <div class="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-widest text-cream/60">
+          <span>🕵️‍♀️ Dossier di coppia</span>
+          <span id="q-counter">1 / 6</span>
+        </div>
+        <div class="h-2 overflow-hidden rounded-full bg-cream/10">
+          <div id="progress" class="h-full rounded-full bg-gradient-to-r from-gold to-rose transition-all duration-500" style="width:0%"></div>
+        </div>
+      </header>
+
+      <!-- Parola segreta: si svela a ogni risposta giusta -->
+      <div class="mb-5 text-center">
+        <p class="mb-2 text-[11px] uppercase tracking-[.2em] text-cream/50">Parola segreta</p>
+        <div id="secret" class="flex flex-wrap justify-center gap-1.5"></div>
+      </div>
+
+      <!-- Card della domanda -->
+      <article id="q-card" class="glass rounded-3xl p-6">
+        <div id="q-emoji" class="mb-3 text-5xl" aria-hidden="true">🎄</div>
+        <h2 id="q-text" class="font-display text-2xl leading-snug"></h2>
+        <p id="q-hint" class="mt-2 text-sm italic text-cream/60"></p>
+        <div id="options" class="mt-6 flex flex-col gap-3"></div>
+      </article>
+
+      <!-- Feedback e battutine -->
+      <div class="mt-5 min-h-[3.5rem] text-center" aria-live="polite">
+        <p id="feedback" class="text-base font-bold"></p>
+        <p id="tease" class="mt-1 text-sm text-rose"></p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         3) SCHERMATA FINALE + PREMIO
+         ===================================================== -->
+    <section id="final" class="hidden flex flex-1 flex-col text-center">
+      <div class="lights mb-6 mt-2" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <p class="text-xs font-bold uppercase tracking-[.25em] text-gold/90">Caso risolto ✔︎</p>
+      <h2 id="final-title" class="mt-2 font-display text-4xl"></h2>
+      <p class="mt-2 text-sm text-cream/60">Parola segreta: <strong id="final-secret" class="text-gold"></strong></p>
+
+      <!-- Dedica (scritta a macchina) -->
+      <div class="glass mt-6 rounded-3xl p-6 text-left">
+        <div id="dedication" class="space-y-3 font-display text-lg leading-relaxed"></div>
+        <p id="signature" class="mt-4 text-right font-display italic text-rose opacity-0 transition-opacity duration-700"></p>
+      </div>
+
+      <!-- Premio: pacco regalo che si apre e mostra il video -->
+      <div class="mt-8">
+        <p class="mb-3 text-sm font-bold uppercase tracking-widest text-cream/60">Il tuo premio</p>
+        <button id="gift-btn" class="gift mx-auto block text-7xl" aria-label="Apri il regalo">🎁</button>
+        <p id="gift-label" class="mt-2 text-sm text-cream/60">Tocca il pacco per aprirlo</p>
+        <div id="video-wrap" class="mt-2 hidden overflow-hidden rounded-3xl border border-cream/15 bg-black shadow-2xl"></div>
+
+        <!-- Il VERO regalo: un PDF che si sblocca dopo il video -->
+        <div id="pdf-box" class="glass mt-6 hidden rounded-3xl p-6">
+          <p class="text-4xl" aria-hidden="true">📜</p>
+          <p id="pdf-teaser" class="mt-2 font-display text-xl"></p>
+          <p id="pdf-sub" class="mt-1 text-sm text-cream/70"></p>
+          <a id="pdf-link" href="#" target="_blank" rel="noopener"
+             class="btn-main mt-5 inline-block w-full rounded-full px-6 py-4 text-base font-extrabold"></a>
+        </div>
+      </div>
+
+      <!-- Pulsanti finali -->
+      <div class="mt-8 flex flex-col gap-3">
+        <button id="send-btn" class="btn-main w-full rounded-full px-6 py-4 text-base font-extrabold">💌 Mandami un bacio</button>
+        <button id="replay-btn" class="w-full rounded-full border border-cream/25 px-6 py-3.5 text-base font-bold text-cream/90 transition hover:bg-cream/10">🔄 Rigioca l'indagine</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =============================================================
+       ✏️  CONFIGURAZIONE — MODIFICA SOLO QUESTA PARTE
+       Tutti i testi, le domande e il video si cambiano qui.
+       ============================================================= */
+    const CONFIG = {
+      nomi: {
+        io: 'Edoardo',     // il tuo nome
+        lei: 'Amore',      // il suo nome o soprannome
+      },
+
+      // Fusi orari mostrati nella schermata iniziale
+      fusi: {
+        io:  { etichetta: '🇮🇹 Qui da me', timeZone: 'Europe/Rome' },
+        lei: { etichetta: '🇮🇳 Lì da te',  timeZone: 'Asia/Kolkata' },
+      },
+
+      welcome: {
+        kicker: 'Indagine top secret · Natale',
+        titolo: 'Il caso del cuore a distanza',
+        sottotitolo: 'Ci separano migliaia di km, ma ho un paio di domande per verificare che tu sia davvero tu. Pronta, detective?',
+      },
+
+      // Parola che si svela pian piano, una lettera dopo l'altra
+      parolaSegreta: 'TI AMO',
+
+      /* ---------------------------------------------------------
+         DOMANDE
+         - giusta: true   → la risposta corretta (una per domanda)
+         - scappa: true   → il bottone fugge al tocco 😈
+         - le altre risposte sono "sbagliate normali": vibrano e si
+           disattivano, ma lei può riprovare
+         --------------------------------------------------------- */
+      domande: [
+        {
+          emoji: '💬',
+          testo: 'Chi ha scritto per primo?',
+          indizio: 'Pensa bene a chi ha avuto il coraggio…',
+          opzioni: [
+            { testo: 'Edoardo, ovviamente 😎', giusta: true },
+            { testo: 'Io, perché sono irresistibile', scappa: true },
+            { testo: "L'algoritmo ci ha fatti incontrare" },
+          ],
+          seGiusta: 'Esatto! E menomale che l’ho fatto 💘',
+          seSbagliata: 'Mmm, revisiona le prove, detective 🔎',
+        },
+        {
+          emoji: '🍝',
+          testo: 'Chi cucina peggio tra noi due?',
+          indizio: 'Ci sono testimoni della pasta scotta.',
+          opzioni: [
+            { testo: 'Io, senza dubbio', scappa: true },
+            { testo: 'Edoardo (la pasta scotta non mente)', giusta: true },
+            { testo: 'Pari merito, ordiniamo sempre' },
+          ],
+          seGiusta: 'Confesso. Ma ci metto amore 🥲',
+          seSbagliata: 'Quasi… ma le prove dicono altro 🍳',
+        },
+        {
+          emoji: '🕰️',
+          testo: 'Quante ore di fuso ci separano a Natale?',
+          indizio: 'Guarda gli orologi della prima schermata 😉',
+          opzioni: [
+            { testo: '3 ore' },
+            { testo: '4 ore e mezza', giusta: true },
+            { testo: '6 ore' },
+            { testo: 'Zero, tanto non ti penso mai', scappa: true },
+          ],
+          seGiusta: 'Quattro ore e mezza… e io ti penso in tutte 🌙',
+          seSbagliata: 'Riprova, fai i conti col cuore ⏰',
+        },
+        {
+          emoji: '💋',
+          testo: 'Dove ci siamo dati il primo bacio?',
+          indizio: 'Cambia queste opzioni con il posto vero!',
+          opzioni: [
+            { testo: 'Al bar sotto casa' },
+            { testo: 'In riva al mare al tramonto', giusta: true },
+            { testo: 'Non me lo ricordo', scappa: true },
+          ],
+          seGiusta: 'Ci ripenso ancora ogni giorno 🌅',
+          seSbagliata: 'Nooo, come fai a non ricordarlo?! 😤',
+        },
+        {
+          emoji: '😴',
+          testo: 'Chi si addormenta per primo durante le videochiamate?',
+          indizio: 'Spesso c’è qualcuno che russa dolcemente…',
+          opzioni: [
+            { testo: 'Tu, sempre 😴', giusta: true },
+            { testo: 'Edoardo', scappa: true },
+            { testo: 'Il WiFi' },
+          ],
+          seGiusta: 'E io ti guardo dormire come uno scemo 🥹',
+          seSbagliata: 'Il WiFi ha un alibi solido 📶',
+        },
+        {
+          emoji: '🎄',
+          testo: 'Mi vorrai bene anche a 7.000 km di distanza?',
+          indizio: 'C’è solo una risposta accettabile.',
+          opzioni: [
+            { testo: 'Sì, per sempre ❤️', giusta: true },
+            { testo: 'No', scappa: true },
+            { testo: 'Ci devo pensare', scappa: true },
+          ],
+          seGiusta: 'Lo sapevo. Caso chiuso 🔐',
+          seSbagliata: '',
+        },
+      ],
+
+      // Battutine mostrate quando il bottone dispettoso scappa
+      battuteFuga: [
+        'Ops! Troppo lenta 😜',
+        'Quella risposta non è disponibile in questo universo 🌌',
+        'Ritenta, sarai più fortunata 🍀',
+        'Ehi! Non si tocca 🙈',
+        'Il bottone ha paura di te 😂',
+        'Ok, ora sei solo testarda 🫣',
+        'Sto chiamando i rinforzi 🚓',
+      ],
+      fugheMassime: 8, // dopo questi tentativi il bottone si arrende e sparisce
+
+      finale: {
+        titolo: 'Buon Natale, amore mio',
+        // Ogni elemento è un paragrafo; vengono scritti a macchina uno dopo l'altro
+        dedica: [
+          'Quest’anno il nostro Natale avrà due fusi orari, due cieli diversi e un solo pensiero.',
+          'Mentre tu sei in India e io qui, voglio che tu sappia che ogni luce che vedo accesa mi fa pensare a te.',
+          'La distanza è solo un numero. Il prossimo Natale lo apriamo insieme, promesso. 🎁',
+        ],
+        firma: '— il tuo detective innamorato',
+      },
+
+      /* ---------------------------------------------------------
+         VIDEO PREMIO — scegli UNO dei tipi:
+         - 'youtube' → incolla il link del video (consigliato: "Non in elenco")
+         - 'drive'   → link di condivisione Google Drive ("Chiunque abbia il link")
+         - 'file'    → percorso di un file nel repo, es. 'video/noi.mp4'
+         --------------------------------------------------------- */
+      video: {
+        tipo: 'youtube',
+        src: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', // ⚠️ sostituisci col vostro video
+        poster: '', // solo per tipo 'file' (immagine di anteprima, opzionale)
+      },
+
+      /* ---------------------------------------------------------
+         IL VERO REGALO (PDF) — appare sotto il video, dopo che
+         lei apre il pacco. src può essere:
+         - un file nel repo, es. 'regalo/regalo.pdf'
+         - un link Google Drive ("Chiunque abbia il link")
+         - qualsiasi altro link diretto a un PDF
+         Lascia src vuoto ('') per nasconderlo.
+         --------------------------------------------------------- */
+      pdf: {
+        src: 'regalo/regalo.pdf', // ⚠️ sostituisci col tuo PDF o link
+        ritardoMs: 2500,          // dopo quanto compare (dall'apertura del pacco)
+        teaser: 'Aspetta… il video era solo l’antipasto 😏',
+        sottotitolo: 'Il tuo vero regalo di Natale è qui dentro.',
+        bottone: '🎁 Apri il vero regalo',
+      },
+
+      // Pulsante "Mandami un bacio"
+      saluto: {
+        // Il TUO numero WhatsApp con prefisso internazionale, senza + o spazi (es. '393331234567').
+        // Se lo lasci vuoto si apre la condivisione del telefono.
+        whatsapp: '',
+        testo: 'Indagine completata, detective! 🕵️‍♀️❤️ Ti mando un bacio da lontano 💋 Buon Natale!',
+      },
+    };
+
+    /* =============================================================
+       ⚙️  LOGICA DEL GIOCO — non serve toccare nulla qui sotto
+       ============================================================= */
+    const $ = (sel) => document.querySelector(sel);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const state = {
+      index: 0,      // domanda corrente
+      locked: false, // blocca i click durante la transizione
+      dodges: 0,     // fughe del bottone nella domanda corrente
+    };
+
+    /* ---------- Utilità ---------- */
+    const rand = (min, max) => Math.random() * (max - min) + min;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    /** Mostra una schermata e nasconde le altre */
+    function showScreen(id) {
+      ['welcome', 'quiz', 'final'].forEach((s) => $('#' + s).classList.toggle('hidden', s !== id));
+      const el = $('#' + id);
+      el.classList.remove('screen-in');
+      void el.offsetWidth; // riavvia l'animazione
+      el.classList.add('screen-in');
+      window.scrollTo({ top: 0 });
+    }
+
+    /* ---------- Neve ---------- */
+    function makeSnow(count = 28) {
+      if (reduceMotion) return;
+      const box = $('#snow');
+      const chars = ['❄', '✦', '•', '❅'];
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('span');
+        s.className = 'snowflake';
+        s.textContent = pick(chars);
+        s.style.left = rand(0, 100) + 'vw';
+        s.style.fontSize = rand(8, 18) + 'px';
+        s.style.opacity = rand(0.3, 0.8);
+        s.style.animationDuration = rand(9, 20) + 's';
+        s.style.animationDelay = -rand(0, 20) + 's';
+        s.style.setProperty('--drift', rand(-60, 60) + 'px');
+        box.appendChild(s);
+      }
+    }
+
+    /* ---------- Orologi Italia / India + countdown ---------- */
+    function updateClocks() {
+      const fmt = (tz) =>
+        new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(new Date());
+      $('#clock-me').textContent = fmt(CONFIG.fusi.io.timeZone);
+      $('#clock-her').textContent = fmt(CONFIG.fusi.lei.timeZone);
+
+      const now = new Date();
+      let xmas = new Date(now.getFullYear(), 11, 25);
+      if (now > new Date(now.getFullYear(), 11, 26)) xmas = new Date(now.getFullYear() + 1, 11, 25);
+      const days = Math.ceil((xmas - now) / 86400000);
+      $('#countdown').textContent =
+        days > 1 ? `🎄 Mancano ${days} giorni a Natale` : days === 1 ? '🎄 Domani è Natale!' : '🎄 È Natale!';
+    }
+
+    /* ---------- Cuoricini che esplodono nel punto del tocco ---------- */
+    function burstHearts(x, y, n = 14) {
+      const emojis = ['❤️', '💖', '💕', '💗', '✨', '💘'];
+      for (let i = 0; i < n; i++) {
+        const h = document.createElement('span');
+        h.className = 'burst-heart';
+        h.textContent = pick(emojis);
+        h.style.left = x + 'px';
+        h.style.top = y + 'px';
+        h.style.fontSize = rand(14, 28) + 'px';
+        const angle = rand(0, Math.PI * 2);
+        const dist = rand(60, 150);
+        h.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        h.style.setProperty('--dy', Math.sin(angle) * dist - 40 + 'px');
+        h.style.setProperty('--rot', rand(-60, 60) + 'deg');
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1200);
+      }
+    }
+
+    /* ---------- Pioggia di cuori (schermata finale) ---------- */
+    function heartRain(durationMs = 5000) {
+      if (reduceMotion) return;
+      const end = Date.now() + durationMs;
+      const timer = setInterval(() => {
+        if (Date.now() > end) return clearInterval(timer);
+        const h = document.createElement('span');
+        h.className = 'rain-heart';
+        h.textContent = pick(['❤️', '💖', '🎄', '✨', '💕', '🎁']);
+        h.style.left = rand(0, 100) + 'vw';
+        h.style.fontSize = rand(16, 32) + 'px';
+        const dur = rand(3, 6);
+        h.style.animationDuration = dur + 's';
+        h.style.setProperty('--rot', rand(-180, 180) + 'deg');
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), dur * 1000 + 100);
+      }, 140);
+    }
+
+    /* ---------- Parola segreta ---------- */
+    function renderSecret(revealedCount) {
+      const box = $('#secret');
+      box.innerHTML = '';
+      let letterIdx = 0;
+      [...CONFIG.parolaSegreta].forEach((ch) => {
+        const slot = document.createElement('span');
+        if (ch === ' ') {
+          slot.className = 'w-3';
+        } else {
+          const visible = letterIdx < revealedCount;
+          slot.className =
+            'secret-slot flex h-9 w-8 items-center justify-center rounded-lg border border-cream/20 font-display text-lg font-semibold' +
+            (visible ? ' revealed' : ' text-cream/30');
+          slot.textContent = visible ? ch : '?';
+          letterIdx++;
+        }
+        box.appendChild(slot);
+      });
+    }
+    /** Quante lettere mostrare dopo "solved" risposte giuste */
+    function lettersFor(solved) {
+      const total = CONFIG.parolaSegreta.replace(/\s/g, '').length;
+      return Math.round((solved / CONFIG.domande.length) * total);
+    }
+
+    /* =============================================================
+       IL BOTTONE DISPETTOSO
+       Al primo tentativo il bottone viene "staccato" dalla card
+       (resta un segnaposto per non far saltare il layout) e
+       spostato in un layer fisso; poi salta in punti casuali
+       dello schermo lontani dal dito/cursore.
+       ============================================================= */
+    function makeDodgy(btn) {
+      btn.dataset.dodgy = '1';
+      // Se riesce comunque a toccarlo: niente click, scappa dal punto del dito
+      const flee = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const p = e.touches ? e.touches[0] : e;
+        dodge(btn, p.clientX, p.clientY, true);
+      };
+      btn.addEventListener('touchstart', flee, { passive: false });
+      // Mouse e penna (il tocco col dito è già gestito da touchstart: niente doppie fughe)
+      btn.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') flee(e); });
+    }
+
+    /* ---------- Radar di prossimità ----------
+       Controlla di continuo dove si trova il dito (o il mouse) e fa
+       scappare i bottoni dispettosi PRIMA che vengano toccati.
+       I margini sono in px attorno al bottone. */
+    const RADAR = {
+      touchStart: 30, // dito appoggiato vicino al bottone
+      touchMove: 75,  // dito che scorre verso il bottone
+      mouse: 60,      // cursore su desktop
+    };
+
+    function dodgyButtons() {
+      return document.querySelectorAll('[data-dodgy]:not(.giving-up)');
+    }
+
+    /** Distanza tra un punto e il rettangolo del bottone (0 = dentro) */
+    function distToRect(x, y, r) {
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      return Math.hypot(dx, dy);
+    }
+
+    function radar(x, y, margin) {
+      if ($('#quiz').classList.contains('hidden')) return;
+      dodgyButtons().forEach((btn) => {
+        if (distToRect(x, y, btn.getBoundingClientRect()) < margin) dodge(btn, x, y);
+      });
+    }
+
+    // passive: true → lo scroll resta fluido, il radar ascolta solamente
+    document.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      radar(t.clientX, t.clientY, RADAR.touchStart);
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      radar(t.clientX, t.clientY, RADAR.touchMove);
+    }, { passive: true });
+    document.addEventListener('mousemove', (e) => radar(e.clientX, e.clientY, RADAR.mouse));
+
+    /**
+     * Fa saltare il bottone lontano dal dito.
+     * fx, fy = posizione del dito/cursore; force = tocco diretto (ignora la pausa)
+     */
+    function dodge(btn, fx, fy, force = false) {
+      if (btn.classList.contains('giving-up')) return;
+      // Breve pausa tra due fughe: un singolo gesto non "consuma" tutti i tentativi
+      const now = Date.now();
+      if (!force && now - (btn._lastDodge || 0) < 260) return;
+      btn._lastDodge = now;
+      const layer = $('#dodge-layer');
+
+      // Primo salto: lascia un segnaposto e sposta il bottone nel layer fisso
+      if (btn.parentElement !== layer) {
+        const r = btn.getBoundingClientRect();
+        const ph = document.createElement('div');
+        ph.style.height = r.height + 'px';
+        btn.before(ph);
+        Object.assign(btn.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
+        layer.appendChild(btn);
+        void btn.offsetWidth; // forza il reflow così la transizione parte
+      }
+
+      state.dodges++;
+
+      // Dopo troppi tentativi il bottone si arrende 🏳️
+      if (state.dodges >= CONFIG.fugheMassime) {
+        btn.classList.add('giving-up');
+        setTeaser('Ok, il bottone si è arreso. Scegli quella giusta 😂');
+        setTimeout(() => btn.remove(), 450);
+        return;
+      }
+
+      // Trova il punto più lontano dal dito tra alcuni candidati casuali
+      const w = btn.offsetWidth;
+      const h = btn.offsetHeight;
+      const m = 12;
+      const cur = btn.getBoundingClientRect();
+      const px = fx ?? cur.left + w / 2; // se non conosciamo il dito,
+      const py = fy ?? cur.top + h / 2;  // scappa dalla posizione attuale
+      let x = cur.left, y = cur.top, best = -1;
+      for (let i = 0; i < 12; i++) {
+        const cx = rand(m, Math.max(m, window.innerWidth - w - m));
+        const cy = rand(m + 40, Math.max(m + 40, window.innerHeight - h - m));
+        const d = Math.hypot(cx + w / 2 - px, cy + h / 2 - py);
+        if (d > best) { best = d; x = cx; y = cy; }
+      }
+
+      btn.style.left = x + 'px';
+      btn.style.top = y + 'px';
+      // Diventa un po' più piccolo e storto a ogni fuga
+      const scale = Math.max(0.65, 1 - state.dodges * 0.05);
+      btn.style.transform = `rotate(${rand(-12, 12)}deg) scale(${scale})`;
+
+      setTeaser(CONFIG.battuteFuga[(state.dodges - 1) % CONFIG.battuteFuga.length]);
+      navigator.vibrate?.(30);
+    }
+
+    function setTeaser(text) {
+      const t = $('#tease');
+      t.textContent = text;
+      t.classList.remove('feedback-in');
+      void t.offsetWidth;
+      t.classList.add('feedback-in');
+    }
+
+    function setFeedback(text, good) {
+      const f = $('#feedback');
+      f.textContent = text;
+      f.className = 'text-base font-bold feedback-in ' + (good ? 'text-emerald-300' : 'text-red-300');
+    }
+
+    /* ---------- Rendering della domanda ---------- */
+    function renderQuestion() {
+      const q = CONFIG.domande[state.index];
+      const total = CONFIG.domande.length;
+      state.locked = false;
+      state.dodges = 0;
+
+      $('#dodge-layer').innerHTML = ''; // rimuove eventuali bottoni fuggitivi
+      $('#q-counter').textContent = `${state.index + 1} / ${total}`;
+      $('#progress').style.width = (state.index / total) * 100 + '%';
+      $('#q-emoji').textContent = q.emoji || '❓';
+      $('#q-text').textContent = q.testo;
+      $('#q-hint').textContent = q.indizio || '';
+      $('#feedback').textContent = '';
+      $('#tease').textContent = '';
+      renderSecret(lettersFor(state.index));
+
+      const box = $('#options');
+      box.innerHTML = '';
+      q.opzioni.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'option-btn flex w-full items-center gap-3 rounded-2xl border border-cream/15 bg-cream/5 px-4 py-3.5 text-left font-semibold';
+        const letter = document.createElement('span');
+        letter.className =
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream/10 text-sm font-extrabold text-gold';
+        letter.textContent = String.fromCharCode(65 + i); // A, B, C…
+        const label = document.createElement('span');
+        label.textContent = opt.testo;
+        btn.append(letter, label);
+
+        if (opt.scappa) makeDodgy(btn);
+        btn.addEventListener('click', (e) => onAnswer(opt, btn, e));
+        box.appendChild(btn);
+      });
+
+      // Rianima la card
+      const card = $('#q-card');
+      card.classList.remove('screen-in');
+      void card.offsetWidth;
+      card.classList.add('screen-in');
+    }
+
+    /* ---------- Gestione della risposta ---------- */
+    async function onAnswer(opt, btn, e) {
+      if (btn.dataset.dodgy) return dodge(btn, undefined, undefined, true); // es. tastiera + Invio
+      if (state.locked || btn.disabled) return;
+      const q = CONFIG.domande[state.index];
+
+      if (opt.giusta) {
+        state.locked = true;
+        btn.classList.add('correct');
+        const r = btn.getBoundingClientRect();
+        burstHearts(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+        setFeedback(q.seGiusta || 'Giusto! 💖', true);
+        $('#tease').textContent = '';
+        navigator.vibrate?.([20, 40, 20]);
+
+        renderSecret(lettersFor(state.index + 1));
+        $('#progress').style.width = ((state.index + 1) / CONFIG.domande.length) * 100 + '%';
+
+        await sleep(1700);
+        state.index++;
+        if (state.index < CONFIG.domande.length) renderQuestion();
+        else showFinal();
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        setFeedback(q.seSbagliata || 'Sbagliato, riprova! 🙃', false);
+        navigator.vibrate?.(80);
+      }
+    }
+
+    /* ---------- Schermata finale ---------- */
+    let typingRun = 0; // per interrompere la scrittura se si rigioca
+    async function typeDedication() {
+      const run = ++typingRun;
+      const box = $('#dedication');
+      const sign = $('#signature');
+      box.innerHTML = '';
+      sign.classList.add('opacity-0');
+      sign.textContent = CONFIG.finale.firma;
+
+      for (const paragraph of CONFIG.finale.dedica) {
+        const p = document.createElement('p');
+        p.className = 'caret';
+        box.appendChild(p);
+        for (const ch of paragraph) {
+          if (run !== typingRun) return;
+          p.textContent += ch;
+          await sleep(reduceMotion ? 0 : 28);
+        }
+        p.classList.remove('caret');
+        await sleep(350);
+      }
+      sign.classList.remove('opacity-0');
+    }
+
+    function showFinal() {
+      $('#dodge-layer').innerHTML = '';
+      $('#final-title').textContent = CONFIG.finale.titolo;
+      $('#final-secret').textContent = CONFIG.parolaSegreta;
+      resetGift();
+      showScreen('final');
+      heartRain();
+      typeDedication();
+    }
+
+    /* ---------- Video premio ---------- */
+    function youtubeId(url) {
+      const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+      return m ? m[1] : url;
+    }
+    function driveId(url) {
+      const m = url.match(/\/d\/([\w-]+)/) || url.match(/[?&]id=([\w-]+)/);
+      return m ? m[1] : url;
+    }
+
+    /** Crea il player solo all'apertura del regalo (risparmia dati su mobile) */
+    function buildVideo() {
+      const wrap = $('#video-wrap');
+      const v = CONFIG.video;
+      wrap.innerHTML = '';
+
+      if (v.tipo === 'file') {
+        const video = document.createElement('video');
+        video.src = v.src;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        if (v.poster) video.poster = v.poster;
+        video.className = 'block w-full';
+        wrap.appendChild(video);
+        video.play().catch(() => {}); // l'autoplay può essere bloccato: pazienza
+        return;
+      }
+
+      const src =
+        v.tipo === 'drive'
+          ? `https://drive.google.com/file/d/${driveId(v.src)}/preview`
+          : `https://www.youtube-nocookie.com/embed/${youtubeId(v.src)}?rel=0&playsinline=1&autoplay=1`;
+
+      const ratio = document.createElement('div');
+      ratio.className = 'relative w-full';
+      ratio.style.paddingTop = '56.25%'; // 16:9
+      const iframe = document.createElement('iframe');
+      iframe.src = src;
+      iframe.title = 'Il nostro video';
+      iframe.className = 'absolute inset-0 h-full w-full';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      ratio.appendChild(iframe);
+      wrap.appendChild(ratio);
+    }
+
+    function resetGift() {
+      const gift = $('#gift-btn');
+      gift.classList.remove('hidden', 'gift-open');
+      gift.classList.add('gift');
+      $('#gift-label').classList.remove('hidden');
+      $('#video-wrap').classList.add('hidden');
+      $('#video-wrap').innerHTML = '';
+      $('#pdf-box').classList.add('hidden');
+      clearTimeout(pdfTimer);
+    }
+
+    /* ---------- Il vero regalo (PDF) ---------- */
+    let pdfTimer;
+    function pdfUrl(src) {
+      // Link Drive → anteprima leggibile da mobile; altri link restano invariati
+      if (/drive\.google\.com/.test(src)) return `https://drive.google.com/file/d/${driveId(src)}/view`;
+      return src;
+    }
+    function revealPdf() {
+      const p = CONFIG.pdf;
+      if (!p || !p.src) return;
+      $('#pdf-teaser').textContent = p.teaser;
+      $('#pdf-sub').textContent = p.sottotitolo;
+      const link = $('#pdf-link');
+      link.textContent = p.bottone;
+      link.href = pdfUrl(p.src);
+      link.onclick = (e) => burstHearts(e.clientX, e.clientY, 16);
+      pdfTimer = setTimeout(() => {
+        const box = $('#pdf-box');
+        box.classList.remove('hidden');
+        box.classList.add('screen-in');
+        navigator.vibrate?.([30, 60, 30]);
+      }, p.ritardoMs ?? 2500);
+    }
+
+    async function openGift(e) {
+      const gift = $('#gift-btn');
+      const r = gift.getBoundingClientRect();
+      burstHearts(r.left + r.width / 2, r.top + r.height / 2, 22);
+      gift.classList.remove('gift');
+      gift.classList.add('gift-open');
+      await sleep(550);
+      gift.classList.add('hidden');
+      $('#gift-label').classList.add('hidden');
+      const wrap = $('#video-wrap');
+      wrap.classList.remove('hidden');
+      wrap.classList.add('screen-in');
+      buildVideo();
+      revealPdf();
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /* ---------- Saluto finale ---------- */
+    async function sendGreeting() {
+      const { whatsapp, testo } = CONFIG.saluto;
+      if (whatsapp) {
+        window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(testo)}`, '_blank');
+        return;
+      }
+      if (navigator.share) {
+        try { await navigator.share({ text: testo }); } catch (_) { /* annullato */ }
+        return;
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(testo)}`, '_blank');
+    }
+
+    /* ---------- Avvio ---------- */
+    function startGame() {
+      state.index = 0;
+      showScreen('quiz');
+      renderQuestion();
+    }
+
+    function init() {
+      // Testi della welcome
+      $('#welcome-kicker').textContent = CONFIG.welcome.kicker;
+      $('#welcome-title').textContent = CONFIG.welcome.titolo;
+      $('#welcome-subtitle').textContent = CONFIG.welcome.sottotitolo;
+      $('#clock-me-label').textContent = CONFIG.fusi.io.etichetta;
+      $('#clock-her-label').textContent = CONFIG.fusi.lei.etichetta;
+
+      updateClocks();
+      setInterval(updateClocks, 30000);
+      makeSnow();
+
+      $('#start-btn').addEventListener('click', (e) => {
+        burstHearts(e.clientX, e.clientY, 10);
+        setTimeout(startGame, 300);
+      });
+      $('#gift-btn').addEventListener('click', openGift);
+      $('#send-btn').addEventListener('click', sendGreeting);
+      $('#replay-btn').addEventListener('click', () => {
+        typingRun++; // ferma la macchina da scrivere
+        resetGift();
+        showScreen('welcome');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
