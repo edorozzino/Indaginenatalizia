@@ -6,13 +6,10 @@ Un solo file (`index.html`): HTML5 + Tailwind CSS (CDN) + JavaScript vanilla. Ne
 ## Struttura
 
 ```
-natale-a-distanza/
-├── index.html          ← tutto il gioco
-├── README.md
-├── regalo/
-│   └── regalo.pdf      ← (opzionale) il vero regalo, se lo carichi nel repo
-└── video/
-    └── noi.mp4         ← (opzionale) solo se usi un video locale
+Indaginenatalizia/
+├── index.html   ← tutto il gioco
+├── cifra.html   ← strumento per te: cifra i link di video e PDF
+└── README.md
 ```
 
 ## ✏️ Personalizzazione
@@ -27,25 +24,32 @@ Apri `index.html` e modifica **solo** l'oggetto `CONFIG` in fondo al file:
 | `domande` | Le domande. Per ogni opzione: `giusta: true` = corretta, `scappa: true` = bottone dispettoso che fugge |
 | `battuteFuga` / `fugheMassime` | Battute mostrate quando il bottone scappa e dopo quante fughe si arrende |
 | `finale` | Dedica (un paragrafo per riga dell'array) e firma |
-| `video` | Il premio: `tipo` = `youtube`, `drive` o `file` + `src` |
-| `pdf` | Il **vero regalo**: appare sotto il video dopo che lei apre il pacco |
+| `lucchetto` | Domanda finale e **link cifrati** di video e PDF |
+| `pdf` | Testi del riquadro del vero regalo |
 | `saluto.whatsapp` | Il tuo numero (es. `393331234567`) per ricevere il bacio su WhatsApp |
 
-### Video
-- **YouTube** (consigliato): carica il video come **"Non in elenco"** e incolla il link.
-- **Google Drive**: condividi il file come *"Chiunque abbia il link"* e incolla il link.
-- **File locale**: mettilo in `video/` e usa `src: 'video/noi.mp4'`. Max ~50 MB (GitHub rifiuta file oltre 100 MB). Comprimilo in H.264 per lo smartphone.
+## 🔐 Video e PDF protetti
 
-### PDF (il vero regalo)
-- **Nel repo**: metti il file in `regalo/regalo.pdf` (è già il valore di default).
-- **Google Drive**: condividilo come *"Chiunque abbia il link"* e incolla il link in `pdf.src`; il gioco lo apre in anteprima.
-- `src: ''` lo nasconde.
+Il sito è pubblico, quindi **nessun link è scritto in chiaro**: video e PDF sono cifrati
+(AES-256) con la risposta alla domanda finale. Chi legge il codice vede solo testo illeggibile.
+Maiuscole, accenti e spazi nella risposta non contano.
+
+**Per inserire o cambiare i link:**
+1. Carica video e PDF su **Google Drive** e condividili **"Con restrizioni"**, aggiungendo solo la sua Gmail.
+   Così anche chi ottenesse il link non può aprirli.
+2. Apri `cifra.html` (dal sito o in locale), scrivi la parola segreta e i due link, premi **Cifra**.
+3. Incolla il risultato in `index.html` al posto della riga `segreto: {...},` dentro `lucchetto`.
+
+Note:
+- Lei deve aver fatto l'accesso a Google con l'account con cui hai condiviso i file.
+- Su iPhone il video Drive dentro la pagina può non partire: sotto il player c'è il link *"Il video non parte? Aprilo qui"*.
+- **Non** caricare video o PDF nel repository: lì sarebbero pubblici.
 
 ## 🚀 Deploy su GitHub Pages (5 minuti, gratis)
 
 1. Crea un nuovo repository su [github.com/new](https://github.com/new) (es. `natale`). Deve essere **pubblico** se hai un account gratuito.
 2. Carica i file:
-   - **Dal browser**: *Add file → Upload files*, trascina `index.html` (+ cartelle `regalo/`, `video/` se servono) → *Commit changes*.
+   - **Dal browser**: *Add file → Upload files*, trascina `index.html` e `cifra.html` → *Commit changes*.
    - **Da terminale**:
      ```bash
      git init
@@ -59,7 +63,7 @@ Apri `index.html` e modifica **solo** l'oggetto `CONFIG` in fondo al file:
 4. Dopo 1–2 minuti il sito è online su `https://TUO-UTENTE.github.io/natale/`.
 5. Mandale il link 💌
 
-> ⚠️ Con un account gratuito il sito è pubblico: chiunque abbia il link può vederlo. Usa un nome di repo poco ovvio e un video YouTube "Non in elenco". Anche il PDF caricato nel repo è pubblico a chi conosce l'indirizzo.
+> ⚠️ Con un account gratuito il sito è pubblico: chiunque abbia il link può giocare, ma video e PDF restano protetti dal lucchetto e dalla condivisione Drive con restrizioni.
 
 ## Test in locale
 Apri `index.html` direttamente nel browser, oppure:

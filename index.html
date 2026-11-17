@@ -328,7 +328,22 @@
         <p class="mb-3 text-sm font-bold uppercase tracking-widest text-cream/60">Il tuo premio</p>
         <button id="gift-btn" class="gift mx-auto block text-7xl" aria-label="Apri il regalo">🎁</button>
         <p id="gift-label" class="mt-2 text-sm text-cream/60">Tocca il pacco per aprirlo</p>
+        <!-- Lucchetto: compare dopo aver aperto il pacco -->
+        <form id="lock-box" class="glass mt-2 hidden rounded-3xl p-6" autocomplete="off">
+          <p class="text-4xl" aria-hidden="true">🔐</p>
+          <label for="lock-input" id="lock-q" class="mt-2 block font-display text-xl"></label>
+          <p id="lock-hint" class="mt-1 text-sm text-cream/60"></p>
+          <!-- text-base (16px) evita lo zoom automatico di iOS sugli input -->
+          <input id="lock-input" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+                 placeholder="Scrivi qui…"
+                 class="mt-4 w-full rounded-2xl border border-cream/20 bg-cream/5 px-4 py-3.5 text-center text-base text-cream placeholder:text-cream/40 focus:border-gold focus:outline-none" />
+          <button id="lock-btn" type="submit" class="btn-main mt-3 w-full rounded-full px-6 py-3.5 font-extrabold">Sblocca 🔓</button>
+          <p id="lock-error" class="mt-2 min-h-[1.25rem] text-sm text-red-300" aria-live="polite"></p>
+        </form>
+
         <div id="video-wrap" class="mt-2 hidden overflow-hidden rounded-3xl border border-cream/15 bg-black shadow-2xl"></div>
+        <a id="video-fallback" href="#" target="_blank" rel="noopener"
+           class="mt-3 hidden text-sm font-bold text-gold underline underline-offset-4">Il video non parte? Aprilo qui ↗</a>
 
         <!-- Il VERO regalo: un PDF che si sblocca dopo il video -->
         <div id="pdf-box" class="glass mt-6 hidden rounded-3xl p-6">
@@ -481,28 +496,39 @@
       },
 
       /* ---------------------------------------------------------
-         VIDEO PREMIO — scegli UNO dei tipi:
-         - 'youtube' → incolla il link del video (consigliato: "Non in elenco")
-         - 'drive'   → link di condivisione Google Drive ("Chiunque abbia il link")
-         - 'file'    → percorso di un file nel repo, es. 'video/noi.mp4'
+         🔐 LUCCHETTO — protegge video e PDF
+         I link NON sono scritti in chiaro nel codice: sono cifrati
+         (AES-256) con la parola segreta. Chi guarda il sorgente vede
+         solo testo illeggibile. Lei sblocca tutto rispondendo alla
+         domanda (maiuscole, accenti e spazi non contano).
+
+         Per cambiare i link o la parola: apri cifra.html, inserisci
+         parola + link e incolla qui il "segreto" che ti restituisce.
+         ⚠️ Per sicurezza vera condividi i file su Drive "Con restrizioni"
+            solo con la sua Gmail.
          --------------------------------------------------------- */
-      video: {
-        tipo: 'youtube',
-        src: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', // ⚠️ sostituisci col vostro video
-        poster: '', // solo per tipo 'file' (immagine di anteprima, opzionale)
+      lucchetto: {
+        domanda: 'Ultima prova: qual è il soprannome del nostro gatto? 🐱',
+        indizio: 'Se lo sai, il regalo è tuo.',
+        erroreTesti: ['Mmm, non è lui 🐾', 'Il gatto si offende 😾', 'Riprova, detective 🔎'],
+        segreto: {"iter":310000,"salt":"Rco8ywz9mLLqODnOtbmsVA==","iv":"Bf9ScLng6cImENKm","data":"juoCbB5x5mRiRNbyLjUnvHJhfbgxPXx1ZZ6sVSwA5tx5/+bLHVprwAIkBrOdNkpjkxgOBBYd7JzdfwMWGN6Hta+ov9LEKLPyCgIqWd5j6OA="},
       },
 
       /* ---------------------------------------------------------
-         IL VERO REGALO (PDF) — appare sotto il video, dopo che
-         lei apre il pacco. src può essere:
-         - un file nel repo, es. 'regalo/regalo.pdf'
-         - un link Google Drive ("Chiunque abbia il link")
-         - qualsiasi altro link diretto a un PDF
-         Lascia src vuoto ('') per nasconderlo.
+         VIDEO PREMIO — il link sta nel lucchetto qui sopra.
+         Il tipo si riconosce da solo: link YouTube, link Google
+         Drive, oppure percorso di un file (es. 'video/noi.mp4').
+         --------------------------------------------------------- */
+      video: {
+        poster: '', // solo per file video (immagine di anteprima, opzionale)
+      },
+
+      /* ---------------------------------------------------------
+         IL VERO REGALO (PDF) — il link sta nel lucchetto.
+         Appare sotto il video, dopo lo sblocco.
          --------------------------------------------------------- */
       pdf: {
-        src: 'regalo/regalo.pdf', // ⚠️ sostituisci col tuo PDF o link
-        ritardoMs: 2500,          // dopo quanto compare (dall'apertura del pacco)
+        ritardoMs: 2500,          // dopo quanto compare (dallo sblocco)
         teaser: 'Aspetta… il video era solo l’antipasto 😏',
         sottotitolo: 'Il tuo vero regalo di Natale è qui dentro.',
         bottone: '🎁 Apri il vero regalo',
@@ -894,41 +920,61 @@
       return m ? m[1] : url;
     }
 
-    /** Crea il player solo all'apertura del regalo (risparmia dati su mobile) */
-    function buildVideo() {
-      const wrap = $('#video-wrap');
-      const v = CONFIG.video;
-      wrap.innerHTML = '';
+    /** Riconosce il tipo di video dal link */
+    function videoType(src) {
+      if (/drive\.google\.com/.test(src)) return 'drive';
+      if (/youtu\.?be/.test(src)) return 'youtube';
+      return 'file';
+    }
 
-      if (v.tipo === 'file') {
+    /** Crea il player solo dopo lo sblocco (risparmia dati su mobile) */
+    function buildVideo(src) {
+      const wrap = $('#video-wrap');
+      const fallback = $('#video-fallback');
+      wrap.innerHTML = '';
+      fallback.classList.add('hidden');
+      if (!src) return;
+      wrap.classList.remove('hidden');
+      wrap.classList.add('screen-in');
+
+      const tipo = videoType(src);
+      if (tipo === 'file') {
         const video = document.createElement('video');
-        video.src = v.src;
+        video.src = src;
         video.controls = true;
         video.playsInline = true;
         video.preload = 'metadata';
-        if (v.poster) video.poster = v.poster;
+        if (CONFIG.video.poster) video.poster = CONFIG.video.poster;
         video.className = 'block w-full';
         wrap.appendChild(video);
         video.play().catch(() => {}); // l'autoplay può essere bloccato: pazienza
         return;
       }
 
-      const src =
-        v.tipo === 'drive'
-          ? `https://drive.google.com/file/d/${driveId(v.src)}/preview`
-          : `https://www.youtube-nocookie.com/embed/${youtubeId(v.src)}?rel=0&playsinline=1&autoplay=1`;
+      const embed =
+        tipo === 'drive'
+          ? `https://drive.google.com/file/d/${driveId(src)}/preview`
+          : `https://www.youtube-nocookie.com/embed/${youtubeId(src)}?rel=0&playsinline=1&autoplay=1`;
 
       const ratio = document.createElement('div');
       ratio.className = 'relative w-full';
       ratio.style.paddingTop = '56.25%'; // 16:9
       const iframe = document.createElement('iframe');
-      iframe.src = src;
+      iframe.src = embed;
       iframe.title = 'Il nostro video';
       iframe.className = 'absolute inset-0 h-full w-full';
       iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
       ratio.appendChild(iframe);
       wrap.appendChild(ratio);
+
+      // Piano B: un file Drive "Con restrizioni" dentro la pagina può non
+      // partire (es. Safari su iPhone). Il link lo apre direttamente su Drive.
+      if (tipo === 'drive') {
+        fallback.href = `https://drive.google.com/file/d/${driveId(src)}/view`;
+        fallback.classList.remove('hidden');
+        fallback.classList.add('inline-block');
+      }
     }
 
     function resetGift() {
@@ -936,8 +982,12 @@
       gift.classList.remove('hidden', 'gift-open');
       gift.classList.add('gift');
       $('#gift-label').classList.remove('hidden');
+      $('#lock-box').classList.add('hidden');
+      $('#lock-input').value = '';
+      $('#lock-error').textContent = '';
       $('#video-wrap').classList.add('hidden');
       $('#video-wrap').innerHTML = '';
+      $('#video-fallback').classList.add('hidden');
       $('#pdf-box').classList.add('hidden');
       clearTimeout(pdfTimer);
     }
@@ -945,18 +995,18 @@
     /* ---------- Il vero regalo (PDF) ---------- */
     let pdfTimer;
     function pdfUrl(src) {
-      // Link Drive → anteprima leggibile da mobile; altri link restano invariati
+      // Link Drive → apre il file direttamente su Drive (funziona anche su iPhone)
       if (/drive\.google\.com/.test(src)) return `https://drive.google.com/file/d/${driveId(src)}/view`;
       return src;
     }
-    function revealPdf() {
+    function revealPdf(src) {
       const p = CONFIG.pdf;
-      if (!p || !p.src) return;
+      if (!src) return;
       $('#pdf-teaser').textContent = p.teaser;
       $('#pdf-sub').textContent = p.sottotitolo;
       const link = $('#pdf-link');
       link.textContent = p.bottone;
-      link.href = pdfUrl(p.src);
+      link.href = pdfUrl(src);
       link.onclick = (e) => burstHearts(e.clientX, e.clientY, 16);
       pdfTimer = setTimeout(() => {
         const box = $('#pdf-box');
@@ -966,7 +1016,72 @@
       }, p.ritardoMs ?? 2500);
     }
 
-    async function openGift(e) {
+    /* =============================================================
+       🔐 LUCCHETTO
+       I link sono cifrati con AES-GCM; la chiave si ricava dalla
+       risposta con PBKDF2. Una risposta sbagliata non decifra nulla.
+       ============================================================= */
+    let unlocked = null; // link decifrati (restano in memoria se si rigioca)
+
+    const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    /** "Póppo " → "poppo": maiuscole, accenti, spazi e simboli non contano */
+    const normalizeAnswer = (s) =>
+      s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    async function decryptSecret(answer) {
+      const s = CONFIG.lucchetto.segreto;
+      const base = await crypto.subtle.importKey(
+        'raw', new TextEncoder().encode(normalizeAnswer(answer)), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: fromB64(s.salt), iterations: s.iter, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(s.iv) }, key, fromB64(s.data));
+      return JSON.parse(new TextDecoder().decode(plain)); // { video, pdf }
+    }
+
+    function showPrize(links) {
+      $('#lock-box').classList.add('hidden');
+      buildVideo(links.video);
+      revealPdf(links.pdf);
+      const target = links.video ? $('#video-wrap') : $('#pdf-box');
+      setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    }
+
+    let lockTries = 0;
+    async function onUnlock(e) {
+      e.preventDefault();
+      const input = $('#lock-input');
+      const btn = $('#lock-btn');
+      const err = $('#lock-error');
+      if (!input.value.trim()) return input.focus();
+
+      btn.disabled = true;
+      btn.textContent = 'Verifico… 🔍';
+      err.textContent = '';
+      try {
+        unlocked = await decryptSecret(input.value);
+        input.blur(); // chiude la tastiera
+        const r = btn.getBoundingClientRect();
+        burstHearts(r.left + r.width / 2, r.top + r.height / 2, 26);
+        navigator.vibrate?.([20, 40, 20]);
+        showPrize(unlocked);
+      } catch (_) {
+        const msgs = CONFIG.lucchetto.erroreTesti;
+        err.textContent = msgs[lockTries++ % msgs.length];
+        const box = $('#lock-box');
+        box.classList.remove('screen-in');
+        box.style.animation = 'none';
+        void box.offsetWidth;
+        box.style.animation = 'shake .45s ease';
+        navigator.vibrate?.(80);
+        input.select();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sblocca 🔓';
+      }
+    }
+
+    async function openGift() {
       const gift = $('#gift-btn');
       const r = gift.getBoundingClientRect();
       burstHearts(r.left + r.width / 2, r.top + r.height / 2, 22);
@@ -975,12 +1090,17 @@
       await sleep(550);
       gift.classList.add('hidden');
       $('#gift-label').classList.add('hidden');
-      const wrap = $('#video-wrap');
-      wrap.classList.remove('hidden');
-      wrap.classList.add('screen-in');
-      buildVideo();
-      revealPdf();
-      wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Già sbloccato in una partita precedente? Niente domanda.
+      if (unlocked) return showPrize(unlocked);
+
+      const lock = $('#lock-box');
+      $('#lock-q').textContent = CONFIG.lucchetto.domanda;
+      $('#lock-hint').textContent = CONFIG.lucchetto.indizio;
+      lock.style.animation = '';
+      lock.classList.remove('hidden');
+      lock.classList.add('screen-in');
+      lock.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     /* ---------- Saluto finale ---------- */
@@ -1021,6 +1141,7 @@
         setTimeout(startGame, 300);
       });
       $('#gift-btn').addEventListener('click', openGift);
+      $('#lock-box').addEventListener('submit', onUnlock);
       $('#send-btn').addEventListener('click', sendGreeting);
       $('#replay-btn').addEventListener('click', () => {
         typingRun++; // ferma la macchina da scrivere

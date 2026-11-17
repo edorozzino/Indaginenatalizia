@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>🔐 Cifra i link del regalo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<!--
+  STRUMENTO PER TE (non per lei).
+  Cifra i link di video e PDF con la parola segreta e genera il valore
+  da incollare in index.html → CONFIG.lucchetto.segreto.
+  Tutto avviene nel tuo browser: nulla viene inviato da nessuna parte e
+  questa pagina non contiene alcun segreto.
+-->
+<body class="min-h-screen bg-[#1a1033] p-5 font-sans text-[#fff6ea]">
+  <main class="mx-auto max-w-md space-y-4">
+    <h1 class="text-2xl font-bold">🔐 Cifra i link del regalo</h1>
+    <p class="text-sm text-white/70">Compila, premi <b>Cifra</b> e incolla il risultato in <code>index.html</code> al posto di <code>segreto: {...}</code>.</p>
+
+    <label class="block text-sm font-bold">Parola segreta (la risposta)
+      <input id="pass" class="mt-1 w-full rounded-xl bg-white/10 p-3 text-base" value="" placeholder="es. Poppo" />
+    </label>
+    <label class="block text-sm font-bold">Link del video (Drive, YouTube o percorso file)
+      <input id="video" class="mt-1 w-full rounded-xl bg-white/10 p-3 text-base" placeholder="https://drive.google.com/file/d/…" />
+    </label>
+    <label class="block text-sm font-bold">Link del PDF (vuoto = niente PDF)
+      <input id="pdf" class="mt-1 w-full rounded-xl bg-white/10 p-3 text-base" placeholder="https://drive.google.com/file/d/…" />
+    </label>
+    <button id="go" class="w-full rounded-full bg-gradient-to-r from-[#f6c177] to-[#f9a8c0] p-3.5 font-extrabold text-[#2a1240]">Cifra</button>
+
+    <textarea id="out" readonly rows="6" class="w-full rounded-xl bg-black/40 p-3 font-mono text-xs"></textarea>
+    <button id="copy" class="w-full rounded-full border border-white/30 p-3 font-bold">📋 Copia</button>
+    <p id="msg" class="text-center text-sm text-emerald-300"></p>
+  </main>
+
+  <script>
+    // Stesso algoritmo di index.html: PBKDF2-SHA256 (310.000 iterazioni) + AES-256-GCM
+    const ITER = 310000;
+    const toB64 = (u) => btoa(String.fromCharCode(...u));
+    const normalizeAnswer = (s) =>
+      s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    async function encrypt(pass, payload) {
+      const enc = new TextEncoder();
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const base = await crypto.subtle.importKey('raw', enc.encode(normalizeAnswer(pass)), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+      const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(payload))));
+      return { iter: ITER, salt: toB64(salt), iv: toB64(iv), data: toB64(data) };
+    }
+
+    document.getElementById('go').addEventListener('click', async () => {
+      const pass = document.getElementById('pass').value;
+      const msg = document.getElementById('msg');
+      if (!normalizeAnswer(pass)) { msg.textContent = 'Inserisci la parola segreta.'; return; }
+      const segreto = await encrypt(pass, {
+        video: document.getElementById('video').value.trim(),
+        pdf: document.getElementById('pdf').value.trim(),
+      });
+      document.getElementById('out').value = 'segreto: ' + JSON.stringify(segreto) + ',';
+      msg.textContent = 'Fatto! Ora copialo in index.html.';
+    });
+
+    document.getElementById('copy').addEventListener('click', async () => {
+      const out = document.getElementById('out');
+      try { await navigator.clipboard.writeText(out.value); }
+      catch (_) { out.select(); document.execCommand('copy'); }
+      document.getElementById('msg').textContent = 'Copiato 📋';
+    });
+  </script>
+</body>
+</html>
