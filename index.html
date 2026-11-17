@@ -392,71 +392,86 @@
       /* ---------------------------------------------------------
          DOMANDE
          - giusta: true   → la risposta corretta (una per domanda)
-         - scappa: true   → il bottone fugge al tocco 😈
+         - scappa: true   → il bottone fugge dal dito 😈
+         - battuta        → (opzionale) frase mostrata la prima volta
+                            che QUEL bottone scappa
+         - commento       → (opzionale) frase mostrata quando lei
+                            sceglie QUELLA risposta; se manca si usa
+                            seGiusta / seSbagliata della domanda
          - le altre risposte sono "sbagliate normali": vibrano e si
            disattivano, ma lei può riprovare
          --------------------------------------------------------- */
       domande: [
         {
-          emoji: '💬',
-          testo: 'Chi ha scritto per primo?',
-          indizio: 'Pensa bene a chi ha avuto il coraggio…',
+          emoji: '🎁',
+          testo: 'Qual è stato il mio primo regalo quando ti ho conosciuta?',
+          indizio: 'Indizio: arrivava dal Giappone 🇯🇵',
           opzioni: [
-            { testo: 'Edoardo, ovviamente 😎', giusta: true },
-            { testo: 'Io, perché sono irresistibile', scappa: true },
-            { testo: "L'algoritmo ci ha fatti incontrare" },
+            { testo: 'La mia presenza (sono irresistibile, lo ammetto)',
+              commento: 'Irresistibile sì, ma il regalo era un altro 😏' },
+            { testo: 'Un mazzo di fiori di ibisco',
+              commento: 'Romantico… ma non ero ancora a quel livello 🌺' },
+            { testo: 'Niente: faceva così ribrezzo che l’ho rimosso', scappa: true,
+              battuta: 'Come osi?! Era un regalo bellissimo 😤' },
+            { testo: 'Un manga giapponese con un ninja biondo come protagonista', giusta: true,
+              commento: 'Esatto! Primo regalo, primo colpo a segno 🍥' },
           ],
-          seGiusta: 'Esatto! E menomale che l’ho fatto 💘',
           seSbagliata: 'Mmm, revisiona le prove, detective 🔎',
         },
         {
-          emoji: '🍝',
-          testo: 'Chi cucina peggio tra noi due?',
-          indizio: 'Ci sono testimoni della pasta scotta.',
+          emoji: '🥾',
+          testo: 'Qual è stato il nostro primo trekking insieme?',
+          indizio: 'Lo si vede anche da Torino… ⛰️',
           opzioni: [
-            { testo: 'Io, senza dubbio', scappa: true },
-            { testo: 'Edoardo (la pasta scotta non mente)', giusta: true },
-            { testo: 'Pari merito, ordiniamo sempre' },
+            { testo: 'La ciaspolata fino alla Diga del Serrù, sopra Ceresole',
+              commento: 'Bellissima, ma non era la prima ❄️' },
+            { testo: 'Il Monte Musinè', giusta: true,
+              commento: 'Proprio lui! Il primo di tanti 🥾❤️' },
+            { testo: 'Non me lo ricordo', scappa: true,
+              battuta: 'Bruttaaaa 😤' },
+            { testo: 'Il Cervino',
+              commento: 'E magari! …o forse meglio così 😅' },
           ],
-          seGiusta: 'Confesso. Ma ci metto amore 🥲',
-          seSbagliata: 'Quasi… ma le prove dicono altro 🍳',
+        },
+        {
+          emoji: '⚡',
+          testo: 'Qual è stato il nostro primo litigio?',
+          indizio: 'C’entrano delle carte… 🃏',
+          opzioni: [
+            { testo: 'Non me lo ricordo, ma di sicuro era colpa tua', scappa: true,
+              battuta: 'Bel tentativo, ma non regge 😏' },
+            { testo: 'Non hai abbassato la tavoletta',
+              commento: 'Impossibile: in quel periodo Todo non era ancora stato pensato 😏' },
+            { testo: 'Non ti ho scambiato un mostriciattolo col corno, dal nome che finisce in -ino', giusta: true,
+              commento: 'E non mi pento affatto 😜 …scherzo, però da allora te ne ho scambiate tante di carte 😒' },
+          ],
+        },
+        {
+          emoji: '💋',
+          testo: 'Dove ci siamo dati il primo bacio?',
+          indizio: 'C’era di mezzo un abitino… 👗',
+          opzioni: [
+            { testo: 'Boh 🤷‍♀️', scappa: true,
+              battuta: 'Brutta ×2 😤😤' },
+            { testo: 'In un ristorante', giusta: true,
+              commento: 'Alla Voglia, per la precisione… e con quell’abitino mi avevi folgorato 😍' },
+            { testo: 'Sulla cima di un monte',
+              commento: 'Di baci in vetta ce ne sono stati, ma il primo non era lì ⛰️' },
+          ],
         },
         {
           emoji: '🕰️',
-          testo: 'Quante ore di fuso ci separano a Natale?',
+          testo: 'Quante ore di fuso ci separano questo Natale?',
           indizio: 'Guarda gli orologi della prima schermata 😉',
           opzioni: [
             { testo: '3 ore' },
             { testo: '4 ore e mezza', giusta: true },
             { testo: '6 ore' },
-            { testo: 'Zero, tanto non ti penso mai', scappa: true },
+            { testo: 'Zero, tanto non ti penso mai', scappa: true,
+              battuta: 'Bugiarda 😜' },
           ],
           seGiusta: 'Quattro ore e mezza… e io ti penso in tutte 🌙',
           seSbagliata: 'Riprova, fai i conti col cuore ⏰',
-        },
-        {
-          emoji: '💋',
-          testo: 'Dove ci siamo dati il primo bacio?',
-          indizio: 'Cambia queste opzioni con il posto vero!',
-          opzioni: [
-            { testo: 'Al bar sotto casa' },
-            { testo: 'In riva al mare al tramonto', giusta: true },
-            { testo: 'Non me lo ricordo', scappa: true },
-          ],
-          seGiusta: 'Ci ripenso ancora ogni giorno 🌅',
-          seSbagliata: 'Nooo, come fai a non ricordarlo?! 😤',
-        },
-        {
-          emoji: '😴',
-          testo: 'Chi si addormenta per primo durante le videochiamate?',
-          indizio: 'Spesso c’è qualcuno che russa dolcemente…',
-          opzioni: [
-            { testo: 'Tu, sempre 😴', giusta: true },
-            { testo: 'Edoardo', scappa: true },
-            { testo: 'Il WiFi' },
-          ],
-          seGiusta: 'E io ti guardo dormire come uno scemo 🥹',
-          seSbagliata: 'Il WiFi ha un alibi solido 📶',
         },
         {
           emoji: '🎄',
@@ -468,7 +483,6 @@
             { testo: 'Ci devo pensare', scappa: true },
           ],
           seGiusta: 'Lo sapevo. Caso chiuso 🔐',
-          seSbagliata: '',
         },
       ],
 
@@ -783,7 +797,13 @@
       const scale = Math.max(0.65, 1 - state.dodges * 0.05);
       btn.style.transform = `rotate(${rand(-12, 12)}deg) scale(${scale})`;
 
-      setTeaser(CONFIG.battuteFuga[(state.dodges - 1) % CONFIG.battuteFuga.length]);
+      // Prima fuga di questo bottone: la sua battuta personale, se c'è
+      if (btn.dataset.battuta && !btn._saidBattuta) {
+        btn._saidBattuta = true;
+        setTeaser(btn.dataset.battuta);
+      } else {
+        setTeaser(CONFIG.battuteFuga[(state.dodges - 1) % CONFIG.battuteFuga.length]);
+      }
       navigator.vibrate?.(30);
     }
 
@@ -833,7 +853,10 @@
         label.textContent = opt.testo;
         btn.append(letter, label);
 
-        if (opt.scappa) makeDodgy(btn);
+        if (opt.scappa) {
+          makeDodgy(btn);
+          if (opt.battuta) btn.dataset.battuta = opt.battuta;
+        }
         btn.addEventListener('click', (e) => onAnswer(opt, btn, e));
         box.appendChild(btn);
       });
@@ -856,7 +879,7 @@
         btn.classList.add('correct');
         const r = btn.getBoundingClientRect();
         burstHearts(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
-        setFeedback(q.seGiusta || 'Giusto! 💖', true);
+        setFeedback(opt.commento || q.seGiusta || 'Giusto! 💖', true);
         $('#tease').textContent = '';
         navigator.vibrate?.([20, 40, 20]);
 
@@ -870,7 +893,7 @@
       } else {
         btn.classList.add('wrong');
         btn.disabled = true;
-        setFeedback(q.seSbagliata || 'Sbagliato, riprova! 🙃', false);
+        setFeedback(opt.commento || q.seSbagliata || 'Sbagliato, riprova! 🙃', false);
         navigator.vibrate?.(80);
       }
     }
