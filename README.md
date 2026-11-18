@@ -7,8 +7,13 @@ Un solo file (`index.html`): HTML5 + Tailwind CSS (CDN) + JavaScript vanilla. Ne
 
 ```
 Indaginenatalizia/
-├── index.html   ← tutto il gioco
-├── cifra.html   ← strumento per te: cifra i link di video e PDF
+├── index.html          ← tutto il gioco
+├── regalo/             ← video, PDF e pagine del PDF, CIFRATI (illeggibili senza parola)
+│   ├── a.bin           ← video
+│   ├── b.bin           ← PDF
+│   └── c1.bin …        ← pagine del PDF come immagini
+├── strumenti/
+│   └── cifra.mjs       ← strumento per te: cifra i file con la parola segreta
 └── README.md
 ```
 
@@ -30,26 +35,32 @@ Apri `index.html` e modifica **solo** l'oggetto `CONFIG` in fondo al file:
 
 ## 🔐 Video e PDF protetti
 
-Il sito è pubblico, quindi **nessun link è scritto in chiaro**: video e PDF sono cifrati
-(AES-256) con la risposta alla domanda finale. Chi legge il codice vede solo testo illeggibile.
-Maiuscole, accenti e spazi nella risposta non contano.
+Il sito è pubblico, ma video e PDF stanno in `regalo/` **cifrati** (AES-256-GCM, chiave
+ricavata dalla parola segreta con PBKDF2, 600.000 iterazioni). Chi li scarica dal repository
+vede solo dati illeggibili. Quando lei scrive la parola giusta, il suo telefono li scarica
+e li decifra: il video parte nella pagina e le pagine del PDF si aprono in un visualizzatore,
+con il pulsante per scaricare il PDF originale.
 
-**Per inserire o cambiare i link:**
-1. Carica video e PDF su **Google Drive** e condividili **"Con restrizioni"**, aggiungendo solo la sua Gmail.
-   Così anche chi ottenesse il link non può aprirli.
-2. Apri `cifra.html` (dal sito o in locale), scrivi la parola segreta e i due link, premi **Cifra**.
-3. Incolla il risultato in `index.html` al posto della riga `segreto: {...},` dentro `lucchetto`.
+Nella parola segreta maiuscole e spazi non contano; simboli e numeri sì.
 
-Note:
-- Lei deve aver fatto l'accesso a Google con l'account con cui hai condiviso i file.
-- Su iPhone il video Drive dentro la pagina può non partire: sotto il player c'è il link *"Il video non parte? Aprilo qui"*.
-- **Non** caricare video o PDF nel repository: lì sarebbero pubblici.
+**Per cambiare file o parola** (serve Node.js 20+):
+```bash
+# 1. (consigliato) video in H.264 720p, leggero e compatibile con tutti i telefoni
+ffmpeg -i originale.mp4 -vf scale=-2:720 -c:v libx264 -crf 26 -preset veryfast \
+       -c:a aac -b:a 128k -movflags +faststart video.mp4
+# 2. pagine del PDF come immagini (per vederle bene da smartphone)
+pdftoppm -jpeg -r 150 regalo.pdf pagina
+# 3. cifra tutto e copia la riga `segreto: {...},` in index.html → CONFIG.lucchetto
+node strumenti/cifra.mjs "LaTuaParola" video.mp4 regalo.pdf pagina-1.jpg pagina-2.jpg
+```
+
+⚠️ Non caricare mai nel repository i file originali non cifrati.
 
 ## 🚀 Deploy su GitHub Pages (5 minuti, gratis)
 
 1. Crea un nuovo repository su [github.com/new](https://github.com/new) (es. `natale`). Deve essere **pubblico** se hai un account gratuito.
 2. Carica i file:
-   - **Dal browser**: *Add file → Upload files*, trascina `index.html` e `cifra.html` → *Commit changes*.
+   - **Dal browser**: *Add file → Upload files*, trascina `index.html` e la cartella `regalo/` → *Commit changes*.
    - **Da terminale**:
      ```bash
      git init
@@ -63,7 +74,7 @@ Note:
 4. Dopo 1–2 minuti il sito è online su `https://TUO-UTENTE.github.io/natale/`.
 5. Mandale il link 💌
 
-> ⚠️ Con un account gratuito il sito è pubblico: chiunque abbia il link può giocare, ma video e PDF restano protetti dal lucchetto e dalla condivisione Drive con restrizioni.
+> ⚠️ Con un account gratuito il sito è pubblico: chiunque abbia il link può giocare, ma video e PDF restano cifrati e si aprono solo con la parola segreta.
 
 ## Test in locale
 Apri `index.html` direttamente nel browser, oppure:

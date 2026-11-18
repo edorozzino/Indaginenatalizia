@@ -363,6 +363,15 @@
     </section>
   </main>
 
+  <!-- Visualizzatore del regalo (pagine del PDF decifrate) -->
+  <div id="viewer" class="fixed inset-0 z-50 hidden flex-col bg-night/95 backdrop-blur" role="dialog" aria-modal="true" aria-label="Il tuo regalo">
+    <div class="flex items-center justify-between gap-2 px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
+      <a id="viewer-dl" href="#" class="rounded-full bg-cream/10 px-4 py-2.5 text-sm font-bold">⬇️ Scarica il PDF</a>
+      <button id="viewer-close" type="button" class="rounded-full bg-cream/10 px-4 py-2.5 text-sm font-bold">✕ Chiudi</button>
+    </div>
+    <div id="viewer-pages" class="flex-1 space-y-4 overflow-y-auto px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]"></div>
+  </div>
+
   <script>
     /* =============================================================
        ✏️  CONFIGURAZIONE — MODIFICA SOLO QUESTA PARTE
@@ -512,21 +521,21 @@
 
       /* ---------------------------------------------------------
          🔐 LUCCHETTO — protegge video e PDF
-         I link NON sono scritti in chiaro nel codice: sono cifrati
-         (AES-256) con la parola segreta. Chi guarda il sorgente vede
-         solo testo illeggibile. Lei sblocca tutto rispondendo alla
-         domanda (maiuscole, accenti e spazi non contano).
+         Video e PDF stanno nella cartella regalo/ ma sono CIFRATI
+         (AES-256): chi li scarica dal repo vede solo dati illeggibili.
+         Anche il "segreto" qui sotto (che dice dove sono i file) è
+         cifrato. Lei sblocca tutto con la parola segreta: maiuscole e
+         spazi non contano, simboli e numeri sì.
 
-         Per cambiare i link o la parola: apri cifra.html, inserisci
-         parola + link e incolla qui il "segreto" che ti restituisce.
-         ⚠️ Per sicurezza vera condividi i file su Drive "Con restrizioni"
-            solo con la sua Gmail.
+         Per cambiare file o parola:
+           node strumenti/cifra.mjs "<parola>" video.mp4 regalo.pdf pagina1.jpg ...
+         e incolla qui la riga `segreto: {...},` che stampa.
          --------------------------------------------------------- */
       lucchetto: {
-        domanda: 'Ultima prova: qual è il soprannome del nostro gatto? 🐱',
-        indizio: 'Se lo sai, il regalo è tuo.',
-        erroreTesti: ['Mmm, non è lui 🐾', 'Il gatto si offende 😾', 'Riprova, detective 🔎'],
-        segreto: {"iter":310000,"salt":"Rco8ywz9mLLqODnOtbmsVA==","iv":"Bf9ScLng6cImENKm","data":"juoCbB5x5mRiRNbyLjUnvHJhfbgxPXx1ZZ6sVSwA5tx5/+bLHVprwAIkBrOdNkpjkxgOBBYd7JzdfwMWGN6Hta+ov9LEKLPyCgIqWd5j6OA="},
+        domanda: 'Ultima prova: il soprannome del nostro gatto con la lumachina al posto delle vocali, + il giorno e il mese del nostro anniversario 🔐',
+        indizio: 'Tutto attaccato, senza spazi 😉',
+        erroreTesti: ['Mmm, non è giusta 🐾', 'Il gatto si offende 😾', 'Ricontrolla chiocciole e numeri 🔎'],
+        segreto: {"iter":600000,"salt":"6bmu6TLdZgtF5q6Q9vUNQA==","iv":"sR4xk3ujF+xKQPuA","data":"XfkRxxiSIzW4V2zdZEGD7MURlCv3jnQUt183FT2v37Uk9+9m1upXU3u+1JJPFYA2LGh/hAxLG3obFPFp/HoskHhrg5WPv/03l8GWhcHrfO9l+51IqqxOpNZmrv9pWr+TnCsKEIgBPRzgmoPtiGtFUWDp5Wia3YKUY8NPDoLN1zaQWeFxRBjwga29iENuiZUjZmhw/hOD6q6qHJnfjn++yq30ShWtPYEavUoxWbimg/0J3eWvipHXCOBX0ME1j0BS19Vs3IROEx/qQg=="},
       },
 
       /* ---------------------------------------------------------
@@ -1023,6 +1032,11 @@
       if (/drive\.google\.com/.test(src)) return `https://drive.google.com/file/d/${driveId(src)}/view`;
       return src;
     }
+    /**
+     * src può essere:
+     *  - un link (stringa) → si apre in una nuova scheda
+     *  - un file cifrato nel repo ({ file, pagine, nome }) → si apre nel visualizzatore
+     */
     function revealPdf(src) {
       const p = CONFIG.pdf;
       if (!src) return;
@@ -1030,8 +1044,17 @@
       $('#pdf-sub').textContent = p.sottotitolo;
       const link = $('#pdf-link');
       link.textContent = p.bottone;
-      link.href = pdfUrl(src);
-      link.onclick = (e) => burstHearts(e.clientX, e.clientY, 16);
+      if (typeof src === 'string') {
+        link.href = pdfUrl(src);
+        link.onclick = (e) => burstHearts(e.clientX, e.clientY, 16);
+      } else {
+        link.href = '#';
+        link.onclick = (e) => {
+          e.preventDefault();
+          burstHearts(e.clientX, e.clientY, 16);
+          openViewer(src);
+        };
+      }
       pdfTimer = setTimeout(() => {
         const box = $('#pdf-box');
         box.classList.remove('hidden');
@@ -1042,15 +1065,17 @@
 
     /* =============================================================
        🔐 LUCCHETTO
-       I link sono cifrati con AES-GCM; la chiave si ricava dalla
-       risposta con PBKDF2. Una risposta sbagliata non decifra nulla.
+       Il "segreto" in CONFIG e i file in regalo/ sono cifrati con
+       AES-256-GCM; la chiave si ricava dalla risposta con PBKDF2.
+       Una risposta sbagliata non decifra nulla.
        ============================================================= */
-    let unlocked = null; // link decifrati (restano in memoria se si rigioca)
+    let unlocked = null;  // contenuto decifrato (resta in memoria se si rigioca)
+    let cryptoKey = null; // chiave ricavata dalla risposta, serve per i file
 
     const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-    /** "Póppo " → "poppo": maiuscole, accenti, spazi e simboli non contano */
-    const normalizeAnswer = (s) =>
-      s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    /** Maiuscole e spazi non contano; simboli come @ e numeri sì.
+        Deve restare identica a quella in strumenti/cifra.mjs */
+    const normalizeAnswer = (s) => s.normalize('NFC').toLowerCase().replace(/\s+/g, '');
 
     async function decryptSecret(answer) {
       const s = CONFIG.lucchetto.segreto;
@@ -1060,14 +1085,137 @@
         { name: 'PBKDF2', salt: fromB64(s.salt), iterations: s.iter, hash: 'SHA-256' },
         base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
       const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(s.iv) }, key, fromB64(s.data));
+      cryptoKey = key;
       return JSON.parse(new TextDecoder().decode(plain)); // { video, pdf }
     }
 
-    function showPrize(links) {
+    /** Scarica un file cifrato (12 byte di IV + dati) e lo decifra.
+        onProgress(0…1) serve per la barra di avanzamento. */
+    async function fetchDecrypted(path, type, onProgress) {
+      const res = await fetch(path);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const total = +res.headers.get('content-length') || 0;
+      let bytes;
+      if (res.body && total && onProgress) {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          got += value.length;
+          onProgress(Math.min(got / total, 1));
+        }
+        bytes = new Uint8Array(got);
+        let pos = 0;
+        for (const c of chunks) { bytes.set(c, pos); pos += c.length; }
+      } else {
+        bytes = new Uint8Array(await res.arrayBuffer());
+      }
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: bytes.subarray(0, 12) }, cryptoKey, bytes.subarray(12));
+      return URL.createObjectURL(new Blob([plain], { type }));
+    }
+
+    /** Video cifrato nel repo: barra di avanzamento, poi il player */
+    async function buildEncryptedVideo(v) {
+      const wrap = $('#video-wrap');
+      wrap.innerHTML = '';
+      wrap.classList.remove('hidden');
+      wrap.classList.add('screen-in');
+      $('#video-fallback').classList.add('hidden');
+
+      const status = document.createElement('div');
+      status.className = 'flex aspect-video flex-col items-center justify-center gap-3 p-6 text-center';
+      status.innerHTML =
+        '<p class="text-4xl" aria-hidden="true">🎬</p>' +
+        '<p class="v-status font-bold">Sto scartando il video… 0%</p>' +
+        '<div class="h-2 w-full max-w-[14rem] overflow-hidden rounded-full bg-cream/10">' +
+        '<div class="v-bar h-full w-0 rounded-full bg-gradient-to-r from-gold to-rose transition-all"></div></div>';
+      wrap.appendChild(status);
+      const label = status.querySelector('.v-status');
+      const bar = status.querySelector('.v-bar');
+
+      try {
+        const url = await fetchDecrypted(v.file, v.type || 'video/mp4', (p) => {
+          label.textContent = `Sto scartando il video… ${Math.round(p * 100)}%`;
+          bar.style.width = p * 100 + '%';
+        });
+        status.remove();
+        const video = document.createElement('video');
+        video.src = url;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        if (CONFIG.video.poster) video.poster = CONFIG.video.poster;
+        video.className = 'block w-full';
+        wrap.appendChild(video);
+      } catch (err) {
+        label.textContent = 'Ops, il video non si è caricato. Tocca qui per riprovare 🔄';
+        status.style.cursor = 'pointer';
+        status.onclick = () => buildEncryptedVideo(v);
+      }
+    }
+
+    /* ---------- Visualizzatore del PDF cifrato ----------
+       Su smartphone un PDF dentro la pagina spesso non si vede, quindi
+       mostriamo le pagine come immagini (anch'esse cifrate) e offriamo
+       il PDF originale da scaricare. */
+    let viewerReady = false;
+    async function openViewer(pdf) {
+      const viewer = $('#viewer');
+      const pages = $('#viewer-pages');
+      viewer.classList.remove('hidden');
+      viewer.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (viewerReady) return;
+
+      pages.innerHTML = '<p class="py-10 text-center font-bold">Sto aprendo il regalo… 🎁</p>';
+      try {
+        const urls = [];
+        for (const p of pdf.pagine || []) urls.push(await fetchDecrypted(p, 'image/jpeg'));
+        const pdfBlobUrl = await fetchDecrypted(pdf.file, pdf.type || 'application/pdf');
+
+        pages.innerHTML = '';
+        urls.forEach((u, i) => {
+          const img = document.createElement('img');
+          img.src = u;
+          img.alt = `Pagina ${i + 1} del regalo`;
+          img.className = 'mx-auto block w-full max-w-xl rounded-xl bg-white shadow-2xl';
+          pages.appendChild(img);
+        });
+        const dl = $('#viewer-dl');
+        dl.href = pdfBlobUrl;
+        dl.download = pdf.nome || 'Regalo.pdf';
+        // Nessuna immagine delle pagine? Allora apriamo direttamente il PDF.
+        if (!urls.length) {
+          const a = document.createElement('a');
+          a.href = pdfBlobUrl;
+          a.target = '_blank';
+          a.className = 'btn-main mx-auto mt-10 block w-full max-w-xs rounded-full px-6 py-4 text-center font-extrabold';
+          a.textContent = '📄 Apri il PDF';
+          pages.appendChild(a);
+        }
+        viewerReady = true;
+        heartRain(3000);
+      } catch (err) {
+        pages.innerHTML = '<p class="py-10 text-center font-bold">Ops, il regalo non si è caricato. Chiudi e riprova 🔄</p>';
+      }
+    }
+    function closeViewer() {
+      const viewer = $('#viewer');
+      viewer.classList.add('hidden');
+      viewer.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function showPrize(content) {
       $('#lock-box').classList.add('hidden');
-      buildVideo(links.video);
-      revealPdf(links.pdf);
-      const target = links.video ? $('#video-wrap') : $('#pdf-box');
+      if (content.video && typeof content.video === 'object') buildEncryptedVideo(content.video);
+      else buildVideo(content.video);
+      revealPdf(content.pdf);
+      const target = content.video ? $('#video-wrap') : $('#pdf-box');
       setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
     }
 
@@ -1166,6 +1314,7 @@
       });
       $('#gift-btn').addEventListener('click', openGift);
       $('#lock-box').addEventListener('submit', onUnlock);
+      $('#viewer-close').addEventListener('click', closeViewer);
       $('#send-btn').addEventListener('click', sendGreeting);
       $('#replay-btn').addEventListener('click', () => {
         typingRun++; // ferma la macchina da scrivere
